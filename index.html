@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bridge inspection trainer</title>
+<meta name="description" content="Practise bridge inspection on a 3D bridge. Learn the parts in Finnish, English and Swedish, then rate random damage and compare with a model answer.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://madebyfranz.github.io/bridge-inspection-trainer/">
+<meta property="og:title" content="Bridge inspection trainer">
+<meta property="og:description" content="Practise bridge inspection on a 3D bridge. Learn the parts in Finnish, English and Swedish, then rate random damage and compare with a model answer.">
+<meta property="og:image" content="https://madebyfranz.github.io/bridge-inspection-trainer/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%230a4fa0'/%3E%3Cpath d='M4 14h32M12 14v18M28 14v18' stroke='%23fff' stroke-width='4'/%3E%3Ccircle cx='28' cy='22' r='6' fill='%23ff7a3c'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1520);--ink:light-dark(#101820,#eef3f8);--mut:light-dark(#4c5966,#a9b7c5);--blue:light-dark(#0a4fa0,#7db6ff);--field:light-dark(#0a4fa0,#0b3a75);--line:light-dark(#c9d2db,#2f3d4c);--hot:light-dark(#c93a08,#ff8a5c);--ok:light-dark(#0b6b57,#5fd3b8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.15}
+button{font:600 16px/1.2 inherit;font-family:inherit;min-height:44px;padding:9px 14px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+button.go{background:var(--field);border-color:var(--field);color:#fff}button:disabled{opacity:.45;cursor:default}
+.mut{color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--field);color:#fff;padding:16px max(16px,3vw);display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.05;font-weight:800}
+.by{color:#fff;font-size:15px;text-underline-offset:4px}
+nav{display:flex;gap:6px;flex-wrap:wrap}nav button{background:transparent;color:#fff;border-color:#ffffff80}nav button[aria-pressed=true]{background:#fff;color:#0a4fa0;border-color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
+#stage{position:relative;height:min(72vh,680px);min-height:380px;background:#b9d9ec;overflow:hidden;touch-action:none}
+#stage canvas{display:block}
+#pins button{position:absolute;min-height:0;width:36px;height:36px;margin:-18px 0 0 -18px;padding:0;border-radius:50%;border:3px solid #fff;background:#c93a08;color:#fff;font-weight:800;box-shadow:0 1px 5px #0006}
+#pins button.done{background:#0b6b57}#pins button.on{outline:3px solid #101820}
+#wait{position:absolute;inset:0;display:grid;place-content:center;color:#101820;padding:24px;text-align:center}
+#tip{position:absolute;left:12px;bottom:12px;background:#fffffff0;color:#101820;padding:5px 10px;border-radius:5px;font-size:14px;pointer-events:none}
+#views{position:absolute;right:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}#views button{background:#fffffff0;color:#101820;border-color:#fff;font-size:14px;padding:6px 10px}
+#panel{padding:20px max(16px,2vw) 28px;border-left:1px solid var(--line);max-height:min(72vh,680px);min-height:380px;overflow:auto}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#stage{height:52vh;min-height:320px}#panel{max-height:none;border-left:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:14px 0}dt{color:var(--mut)}dd{margin:0;font-weight:600}
+#panel h3{font-size:16px;margin:16px 0 4px}
+.art{width:100%;display:block;border-radius:6px;margin:12px 0}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.opts button{text-align:left;font-size:15px}
+.opts small{display:block;font-weight:400;font-size:13px}
+.res{margin-top:16px;padding:14px;border:1.5px solid var(--line);border-radius:6px}
+.good{color:var(--ok);font-weight:800}.bad{color:var(--hot);font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.big{font-size:52px;font-weight:800;line-height:1;color:var(--blue)}
+.log{list-style:none;padding:0;margin:14px 0}.log li{padding:9px 0;border-top:1px solid var(--line)}
+</style>
+<header><div><h1>Bridge inspection trainer</h1><a class="by" href="https://madebyfranz.github.io/">Made by Franz</a></div><nav aria-label="Mode"><button id="m-learn" aria-pressed="true">Learn the parts</button><button id="m-find" aria-pressed="false">Find the part</button><button id="m-inspect" aria-pressed="false">Inspect damage</button></nav></header>
+<main><div id="stage"><div id="wait">Loading the 3D bridge…</div><div id="pins"></div><div id="views"><button id="v-all">Whole bridge</button><button id="v-under">Underneath</button><button id="v-top">Deck</button></div><div id="tip">Drag to turn, scroll or pinch to zoom, click a part</div></div>
+<section id="panel" aria-live="polite"></section></main>
+<style>
+#ref{padding:36px max(16px,3vw) 48px;border-top:1px solid var(--line)}
+.scales{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 40px;margin:20px 0 28px;max-width:1240px}
+.scales h3{margin:0 0 6px;font-size:18px}.scales p{display:grid;grid-template-columns:44px 1fr;padding:7px 0;border-top:1px solid var(--line)}.scales b{color:var(--blue);font-size:20px;line-height:1.2}
+.note{max-width:70ch}a{color:var(--blue)}
+</style>
+<section id="ref"><h2>The scales used here</h2><div class="scales" id="scales"></div>
+<p class="note mut">A learning tool, not an official inspection method. The bridge and its damage are invented. Crack width and concrete spalling limits, class names and urgency classes follow the Finnish road authority's Sillantarkastuskäsikirja (2006 edition and related sources). Its limits for classes 2 and 3 overlap, so the readings here avoid the overlap. All other model answers are teaching judgements. Check the current Väylävirasto guideline before real work: <a href="https://vayla.fi">vayla.fi</a>.</p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const CLS={1:['Lievä','Minor'],2:['Merkittävä','Significant'],3:['Vakava','Serious'],4:['Erittäin vakava','Very serious']};
+const URG={10:['Korjataan heti','Repair now'],11:['2 vuoden kuluessa','Within 2 years'],12:['4 vuoden kuluessa','Within 4 years'],13:['Myöhemmin','Later']};
+const CRACK={1:'Under 0.2 mm',2:'0.2 to 0.4 mm',3:'0.3 to 1.0 mm',4:'Over 1.0 mm'};
+const SPALL={1:'Fine map cracking, coarse aggregate not visible',2:'Up to 10 mm deep, coarse aggregate visible',3:'Up to 20 mm deep, mortar lost around the stones',4:'Over 20 mm deep, stones loose, rebar may show'};
+const scale=(t,o)=>`<div><h3>${t}</h3>${Object.entries(o).map(([k,v])=>`<p><b>${k}</b><span>${Array.isArray(v)?v[0]+'<br><span class="mut">'+v[1]+'</span>':v}</span></p>`).join('')}</div>`;
+$('scales').innerHTML=scale('Vaurioluokka, damage class',CLS)+scale('Kiireellisyysluokka, urgency',URG)+scale('Concrete cracks (halkeama)',CRACK)+scale('Concrete spalling (rapautuma)',SPALL);
+
+// name, does, look, camera position, camera target
+const P={
+deck:['Kansilaatta','Deck slab','Brobaneplatta','Carries the traffic and spreads the load to the girders.','Underside: cracks, white lime deposits and damp patches, which show that the waterproofing leaks.',[-13,1.6,9],[-8,5.6,0]],
+pave:['Päällyste','Pavement and waterproofing','Beläggning och tätskikt','Gives a smooth road surface. The waterproofing under it keeps salt water out of the deck.','Cracks, ruts, potholes, and a gap along the edge beam.',[-4,14,9],[2,6,0]],
+edge:['Reunapalkki','Edge beam','Kantbalk','Closes the deck edge and holds the railing posts.','Takes the most salt and frost, so it often fails first. Look for cracks, spalling and visible rebar.',[4,8,13],[2,5.9,4]],
+rail:['Kaide','Railing','Räcke','Stops vehicles and people going over the side.','Bent or broken posts, loose bolts, rust at the post base. Damage here is a traffic safety issue.',[-7,9,12],[-10,6.7,4]],
+girder:['Pääkannattaja (teräspalkki)','Main girder','Huvudbalk','Carries the deck from support to support.','Flaking paint, rust on the bottom flange, and wet spots under leaking joints.',[13,2.6,10],[9,5,2]],
+bearing:['Laakeri','Bearing','Lager','Passes the load to the support and lets the bridge move with temperature.','Dirt, rust, and whether it still sits where it should.',[15.5,3.6,6.5],[19.4,4.3,2]],
+abut:['Maatuki','Abutment','Landfäste','End support. Carries the bridge end and holds back the road embankment.','Cracks, leaning, and water running down from the joint above.',[-10,4.6,5],[-19.5,3.6,0]],
+pier:['Välituki (pilari)','Pier','Mellanstöd','Supports the bridge between the ends.','Spalling at the waterline from ice and frost, and scour around the base.',[7,2.2,11],[0,2.4,0]],
+joint:['Liikuntasaumalaite','Expansion joint','Övergångskonstruktion','Bridges the gap at the end and lets the deck expand and shrink.','Torn rubber, loose steel, and grit in the gap. A leak here damages the bearings below.',[14,10.5,5],[20.1,6,0]],
+drain:['Kuivatuslaite (pintavesiputki)','Drainage pipe','Ytavlopp','Takes rainwater off the deck and clear of the structure.','Blocked inlets, and pipes so short that water wets the girder.',[-7,3.6,10],[-10,5,3.1]],
+slope:['Keila ja etuluiska','Abutment slope','Kon och slänt','Protects the embankment around the abutment. Part of the bridge site (siltapaikka).','Missing stones, washed-out hollows, and gaps against the abutment.',[-6,4.5,9],[-15.5,1.8,0]]};
+
+const crack=(w,c,u,why)=>({c,u,k:['crack',w],r:`Crack gauge: ${w} mm`,why,src:1});
+const spall=(d,c,u,why)=>({c,u,k:['spall',d],r:d?`Measured depth: ${d} mm`:'Fine map cracking, no depth to measure',why,src:1});
+const J=(c,u,k,r,why)=>({c,u,k,r,why});
+const CR=[crack(.1,1,[13],'Under 0.2 mm is class 1. Record it and follow it up.'),crack(.25,2,[13,12],'0.25 mm is in the 0.2 to 0.4 mm range, so class 2.'),crack(.7,3,[12],'0.7 mm is in the 0.3 to 1.0 mm range. Water and salt reach the rebar easily.'),crack(1.6,4,[11,10],'Over 1.0 mm is class 4. The cause must be found, not only the crack sealed.')];
+const SP=[spall(0,1,[13],'Fine map cracking with no visible coarse aggregate is class 1.'),spall(6,2,[13,12],'Coarse aggregate shows and the loss is under 10 mm, so class 2.'),spall(16,3,[12],'Between 10 and 20 mm deep, with mortar lost around the stones: class 3.'),spall(32,4,[11,10],'Over 20 mm deep with rebar showing is class 4.')];
+const F=[
+{p:'edge',n:'Crack in the edge beam',at:[-6,5.95,4.2],v:CR},
+{p:'edge',n:'Spalling on the edge beam',at:[8,5.95,4.2],v:SP},
+{p:'pier',n:'Concrete loss at the waterline',at:[0,.6,2.6],cam:[4,2,9],v:SP},
+{p:'abut',n:'Crack in the abutment face',at:[-19.1,3.9,-1],v:CR},
+{p:'deck',n:'Stain under the deck',at:[-9,5.65,0],v:[J(2,[12,13],['leak',0],'Dry white lime streaks, no rust','Water has passed through the slab. It is dry today, but the waterproofing needs checking.'),J(3,[12,11],['leak',1],'Wet surface, white lime and brown rust stains','Rust in the stain means the rebar is already corroding. The leak has to be stopped from above.')]},
+{p:'girder',n:'Rust on the bottom flange',at:[12,4.5,2.3],v:[J(1,[13],['rust',.25],'Small rust spots, paint otherwise sound','Only the coating is affected. Handle it at the next maintenance painting.'),J(2,[12,13],['rust',.6],'Paint flaking over about 1 m, surface rust, no loss of thickness','The coating has failed locally, but the steel is still full thickness.'),J(3,[11,12],['rust',1],'Layered rust, about 2 mm of a 20 mm flange lost','The section itself is getting thinner, so the capacity needs checking.')]},
+{p:'bearing',n:'Bearing at the abutment',at:[19.5,4.35,2.4],v:[J(1,[13],['bearing',0],'Grit around the bearing, position correct','Cleaning is enough. Grit holds moisture and leads to rust.'),J(3,[11,12],['bearing',.5],'Shifted sideways, close to the edge of the seat','Little movement is left. Find out why it moved before resetting it.'),J(4,[10,11],['bearing',1],'Partly off its seat','The support reaction no longer goes where it was designed to. Report it straight away.')]},
+{p:'joint',n:'Expansion joint',at:[20.1,6.2,1.5],v:[J(1,[13],['joint',0],'Gap full of grit, rubber intact','Grit can block the movement. Clean it in yearly maintenance.'),J(3,[11,12],['joint',1],'Rubber torn, water dripping on the bearing shelf','Salt water now reaches the bearings and girder ends, so damage spreads.'),J(4,[10],['joint',2],'Steel edge loose and lifting under traffic','A loose steel edge can puncture tyres or hit a vehicle, so act at once.')]},
+{p:'rail',n:'Railing post',at:[-12,6.8,4],v:[J(1,[13],['rail',0],'Scraped surface, post straight and bolts tight','Only cosmetic. The railing still works.'),J(3,[11,10],['rail',1],'Post bent outwards about 10 degrees, one bolt loose','The railing can no longer be trusted to hold a vehicle.'),J(4,[10],['rail',2],'Post broken off at the base','There is no protection here. Close or guard the edge now.')]},
+{p:'pave',n:'Pavement surface',at:[4,6.15,-1.5],v:[J(1,[13],['pave',0],'One narrow crack, surface even','Normal wear. Seal the crack during maintenance.'),J(2,[12,13],['pave',1],'Network of cracks along the wheel path','Water gets through to the waterproofing layer.'),J(3,[11,10],['pave',2],'Pothole down to the waterproofing','A traffic hazard, and the waterproofing is exposed to wear.')]},
+{p:'drain',n:'Drainage pipe',at:[-10,4.4,3.1],v:[J(2,[12,11],['drain',0],'Inlet blocked, water ponding on the deck','Standing water loads the waterproofing and freezes on the road.'),J(3,[11,12],['drain',1],'Pipe broken short, water running down the girder','The girder is wetted with salt water every time it rains.')]},
+{p:'slope',n:'Slope in front of the abutment',at:[-15.5,1.9,1],v:[J(1,[13],['slope',0],'A few stones moved','No loss of soil yet. Put the stones back.'),J(3,[11,12],['slope',1],'Hollow about 0.5 m deep','Soil is being lost, and the hollow grows with each heavy rain.'),J(4,[10,11],['slope',2],'Hollow reaches under the abutment footing','The support itself may lose its base. Report it straight away.')]}];
+
+// close-up drawings
+function rnd(s){return()=>(s=(s*16807)%2147483647)/2147483647}
+function art([k,a],seed){const r=rnd(seed*7919+13),R=(x,y)=>x+r()*(y-x);
+ const dots=(n,c,o=.35)=>Array.from({length:n},()=>`<circle cx="${R(0,400)}" cy="${R(0,210)}" r="${R(.6,2.6)}" fill="${c}" opacity="${o}"/>`).join('');
+ const conc=`<rect width="400" height="210" fill="#b7b8b3"/>`+dots(150,'#8b8c87')+dots(60,'#dddeda');
+ const line=(x,y,dx,dy,n,j)=>{let d=`M${x} ${y}`;for(let i=0;i<n;i++){x+=dx+R(-j,j);y+=dy+R(-j,j);d+=`L${x.toFixed(1)} ${y.toFixed(1)}`}return d};
+ const blob=(x,y,w,h,n=18)=>{let d='';for(let i=0;i<n;i++){const t=i/n*6.283,f=R(.82,1.12);d+=(i?'L':'M')+(x+Math.cos(t)*w*f).toFixed(1)+' '+(y+Math.sin(t)*h*f).toFixed(1)}return d+'Z'};
+ const steel=`<rect width="400" height="210" fill="#5d7f93"/><rect width="400" height="60" fill="#4c6c7f"/><rect y="150" width="400" height="34" fill="#7898aa"/>`;
+ const txt=(x,y,t,c='#101820')=>`<text x="${x}" y="${y}" font-size="13" font-family="Overpass,Arial" fill="${c}">${t}</text>`;
+ let s='';
+ if(k==='crack'){const w=Math.max(.9,a*4.5);s=conc+`<path d="${line(-5,R(60,90),21,2,20,7)}" fill="none" stroke="#25272a" stroke-width="${w}" stroke-linejoin="round"/>`+`<g transform="translate(20 142)"><rect width="360" height="54" rx="3" fill="#fff" opacity=".93"/>${[.1,.2,.3,.4,.7,1,1.6].map((v,i)=>`<line x1="${28+i*50}" x2="${28+i*50}" y1="8" y2="30" stroke="#101820" stroke-width="${Math.max(.9,v*4.5)}"/><text x="${28+i*50}" y="46" text-anchor="middle" font-size="13" font-family="Overpass,Arial" fill="#101820">${v}</text>`).join('')}</g>`}
+ if(k==='spall'){s=conc;if(!a)for(let i=0;i<15;i++)s+=`<path d="${line(R(40,340),R(20,180),R(-13,13),R(-11,11),5,8)}" fill="none" stroke="#63655f" stroke-width="1"/>`;
+  else{const w=80+a*2.6,h=48+a*1.1;s+=`<path d="${blob(200,105,w+7,h+6)}" fill="#8a8a83"/><path d="${blob(203,109,w,h)}" fill="${a>20?'#605e57':a>10?'#74726a':'#94938b'}"/>`;for(let i=0;i<44;i++){const t=R(0,6.28),q=Math.sqrt(r())*.86;s+=`<ellipse cx="${200+Math.cos(t)*w*q}" cy="${107+Math.sin(t)*h*q}" rx="${R(4,11)}" ry="${R(3,8)}" fill="${['#a59a8c','#8d8f92','#b6aca0','#77797c'][i%4]}"/>`}if(a>20)s+=[82,122].map(y=>`<line x1="${215-w*.85}" x2="${185+w*.85}" y1="${y}" y2="${y+3}" stroke="#7c3a1a" stroke-width="10"/><line x1="${215-w*.85}" x2="${185+w*.85}" y1="${y-2}" y2="${y+1}" stroke="#b9622f" stroke-width="3" stroke-dasharray="7 4"/>`).join('')}}
+ if(k==='leak'){s=conc+(a?`<path d="${blob(200,100,160,80)}" fill="#6f7673" opacity=".65"/>`:'');for(let i=0;i<13;i++)s+=`<path d="${line(R(80,320),R(20,60),R(-2,2),R(12,21),6,3)}" fill="none" stroke="#f6f5ee" stroke-width="${R(3,10)}" stroke-linecap="round" opacity=".85"/>`;if(a)for(let i=0;i<7;i++)s+=`<path d="${line(R(110,290),R(40,70),R(-1,1),19,6,3)}" fill="none" stroke="#a04e1e" stroke-width="${R(4,9)}" stroke-linecap="round" opacity=".75"/>`}
+ if(k==='rust'){s=steel;const n=a<.5?7:a<1?17:34;for(let i=0;i<n;i++){const z=a<.5?R(3,8):R(12,a<1?28:44);s+=`<path d="${blob(R(30,370),R(135,185),z*1.5,z*.6,10)}" fill="${['#8e451d','#b3632c','#6f3214'][i%3]}" opacity=".9"/>`}}
+ if(k==='bearing'){const x=150+a*78;s=`<rect width="400" height="210" fill="#d8dcdf"/><rect y="0" width="400" height="66" fill="#5d7f93"/><rect y="50" width="400" height="16" fill="#7898aa"/><rect x="110" y="128" width="180" height="82" fill="#aeb0ab"/><rect x="110" y="118" width="180" height="10" fill="#6d7479"/><rect x="${x}" y="66" width="100" height="52" fill="#23282c"/><path d="M${x} 80h100M${x} 92h100M${x} 104h100" stroke="#6d7479" stroke-width="3"/>`+(a?`<path d="M200 60v66" stroke="#c93a08" stroke-width="2" stroke-dasharray="5 4"/><text x="194" y="152" text-anchor="end" font-size="13" font-family="Overpass,Arial" fill="#101820">seat centre</text>`:Array.from({length:44},()=>`<circle cx="${R(112,288)}" cy="${R(110,118)}" r="${R(2,5)}" fill="#7a6b55"/>`).join(''))}
+ if(k==='joint'){s=`<rect width="400" height="210" fill="#4a4d50"/>`+dots(140,'#85898c')+`<rect x="150" width="24" height="210" fill="#9aa4ab"/><rect x="226" width="24" height="210" fill="#9aa4ab" ${a===2?'transform="rotate(5 238 210)"':''}/><rect x="174" width="52" height="210" fill="#17191b"/>`;if(!a)s+=Array.from({length:170},()=>`<circle cx="${R(176,224)}" cy="${R(0,210)}" r="${R(2,5)}" fill="${r()>.5?'#8d8069':'#a79a82'}"/>`).join('');else s+=`<path d="M176 40L222 62L190 104L220 150L178 176L200 110Z" fill="#8fc2dd"/>`;if(a===2)s+=`<path d="M262 80l22-8M264 100l26 0M262 120l22 8" stroke="#ff8a5c" stroke-width="4"/>`}
+ if(k==='rail'){const g='#8f9aa2',rot=a===1?'rotate(12 200 172)':a===2?'rotate(52 200 172) translate(14 -10)':'';s=`<rect width="400" height="210" fill="#cfe2ee"/><rect y="172" width="400" height="38" fill="#b7b8b3"/><path d="M0 46H400M0 88H400M0 128H400" stroke="${g}" stroke-width="9" ${a===2?'stroke-dasharray="150 90 200"':''}/><rect x="170" y="164" width="60" height="9" fill="#6d7479"/><g transform="${rot}"><rect x="191" y="26" width="18" height="140" fill="#75818a"/></g><circle cx="179" cy="162" r="4" fill="#33393d"/><circle cx="221" cy="${a===1?153:162}" r="4" fill="${a===1?'#c93a08':'#33393d'}"/>`;if(!a)s+=`<path d="M60 43l70 4M70 49l50 2" stroke="#eef2f4" stroke-width="2"/>`}
+ if(k==='pave'){s=`<rect width="400" height="210" fill="#54575a"/>`+dots(260,'#878b8e');if(a===0)s+=`<path d="${line(-5,100,21,1,20,5)}" fill="none" stroke="#1b1d1f" stroke-width="2.5"/>`;if(a===1)for(let i=0;i<9;i++)s+=`<path d="${i<4?line(-5,60+i*28,21,0,20,8):line(20+(i-4)*85,45,0,15,8,8)}" fill="none" stroke="#1b1d1f" stroke-width="2.5"/>`;if(a===2)s+=`<path d="${blob(200,105,118,64)}" fill="#33363a"/><path d="${blob(204,111,96,48)}" fill="#131416"/>`+txt(152,115,'waterproofing','#fff')}
+ if(k==='drain'){s=`<rect width="400" height="210" fill="#cfe2ee"/><rect y="0" width="400" height="46" fill="#b7b8b3"/><rect y="0" width="400" height="12" fill="#54575a"/><rect x="60" y="46" width="24" height="120" fill="#5d7f93"/><rect x="20" y="46" width="104" height="10" fill="#7898aa"/><rect x="10" y="160" width="124" height="14" fill="#7898aa"/>`+(a?`<rect x="170" y="8" width="26" height="54" fill="#6d7479"/><path d="M168 62l8 7 7-7 8 8 7-8" fill="none" stroke="#33393d" stroke-width="3"/><path d="M180 66C160 100 100 95 88 116V160M182 68C168 120 130 130 124 160V205" fill="none" stroke="#3f94c4" stroke-width="6"/><path d="M84 90v72M96 172h36" stroke="#a04e1e" stroke-width="6"/>`:`<rect x="170" y="8" width="26" height="184" fill="#6d7479"/><path d="M90 12Q183 -12 280 12Z" fill="#3f94c4"/>${Array.from({length:26},()=>`<circle cx="${R(166,200)}" cy="${R(3,18)}" r="${R(2,5)}" fill="#7a5a36"/>`).join('')}`)}
+ if(k==='slope'){s=`<rect width="400" height="210" fill="#cfe2ee"/><path d="M0 60H90L400 190V210H0Z" fill="#7d6a4e"/><rect x="20" y="0" width="62" height="100" fill="#b7b8b3"/><rect x="8" y="88" width="104" height="22" fill="#a2a49e"/>`;const hole=a===2?[125,122,54,28]:a===1?[215,122,48,24]:null;for(let i=0;i<30;i++){const x=122+i*9.4,y=74+(x-90)*.419;if(!hole||Math.abs(x-hole[0])>hole[2])s+=`<path d="${blob(x+(!a&&i%9===4?10:0),y-(!a&&i%9===4?16:4),R(8,12),R(6,9),7)}" fill="${['#8d9296','#a4a8ab','#757a7e'][i%3]}"/>`}if(hole)s+=`<path d="${blob(...hole)}" fill="#cfe2ee"/><path d="${blob(hole[0],hole[1]+13,hole[2]*.9,hole[3]*.5)}" fill="#5b4a33"/>`}
+ return `<svg class="art" viewBox="0 0 400 210" role="img" aria-label="Close-up drawing of the damage">${s}</svg>`}
+
+let mode='learn',sel='edge',quiz=null,job=null,cur=0,hover=null,G=null;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const newQuiz=()=>quiz={q:shuffle(Object.keys(P)),i:0,ok:0,miss:null,got:null};
+const newJob=()=>{job=shuffle(F.map((_,i)=>i)).slice(0,6).map(f=>({f,v:Math.floor(Math.random()*F[f].v.length),c:0,u:0,d:0}));cur=0};
+const pts=j=>{const v=F[j.f].v[j.v];return Math.max(0,2-Math.abs(j.c-v.c))+(v.u.includes(j.u)?1:0)};
+const cu=x=>`${x} ${CLS[x][0]}`,uu=x=>`${x} ${URG[x][0]}`;
+
+function draw(){
+ for(const m of['learn','find','inspect'])$('m-'+m).setAttribute('aria-pressed',m===mode);
+ const el=$('panel');let h='';
+ if(mode==='learn'){const p=P[sel];h=`<h2>${p[0]}</h2><dl><dt>English</dt><dd>${p[1]}</dd><dt>Swedish</dt><dd>${p[2]}</dd></dl><h3>What it does</h3><p>${p[3]}</p><h3>What to look for</h3><p>${p[4]}</p><div class="chips">${Object.entries(P).map(([k,v])=>`<button data-part="${k}" aria-pressed="${k===sel}">${v[0].replace(/ \(.*/,'')}</button>`).join('')}</div>`}
+ if(mode==='find'){if(quiz.i>=quiz.q.length)h=`<h2>Quiz finished</h2><p class="big" style="margin:16px 0">${quiz.ok} / ${quiz.q.length}</p><p>found on the first click.</p><div class="row"><button class="go" data-a="quiz">Play again</button><button data-a="inspect">Go and inspect damage</button></div>`;
+  else{const p=P[quiz.q[quiz.i]];h=`<p class="mut">Part ${quiz.i+1} of ${quiz.q.length}, ${quiz.ok} right so far</p><h2 style="margin-top:8px">Click: ${p[0]}</h2>`+(quiz.got?`<div class="res"><p class="good">${quiz.got===2?'Here it is':quiz.miss?'Found it':'Right first time'}</p><p>${p[1]} / ${p[2]}</p><p style="margin-top:6px">${p[3]}</p></div><div class="row"><button class="go" data-a="next">Next part</button></div>`:`<p style="margin-top:10px">Find it on the bridge. Turn the view or look underneath if you need to.</p>${quiz.miss?`<div class="res"><p class="bad">That is ${P[quiz.miss][0]}</p><p>${P[quiz.miss][1]}. Try again.</p></div>`:''}<div class="row"><button data-a="show">Show me</button></div>`)}}
+ if(mode==='inspect'){const done=job.filter(j=>j.d).length;
+  if(cur<0){const t=job.reduce((s,j)=>s+pts(j),0);h=`<h2>Inspection report</h2><p class="big" style="margin:14px 0 4px">${t} / ${job.length*3}</p><p class="mut">2 points for the class (1 if one step off), 1 for the urgency.</p><ol class="log">${job.map((j,i)=>{const f=F[j.f],v=f.v[j.v];return`<li><b>${i+1}. ${P[f.p][0]}</b>: ${f.n.toLowerCase()}<br>${v.r}<br><span class="${j.c===v.c?'good':'bad'}">Class ${j.c}</span>${j.c===v.c?'':', model '+v.c}, <span class="${v.u.includes(j.u)?'good':'bad'}">urgency ${j.u}</span>${v.u.includes(j.u)?'':', model '+v.u.join(' or ')}</li>`}).join('')}</ol><div class="row"><button class="go" data-a="job">New inspection</button><button data-a="copy">Copy report</button></div>`}
+  else{const j=job[cur],f=F[j.f],v=f.v[j.v],p=P[f.p];h=`<p class="mut">Finding ${cur+1} of ${job.length}, ${done} assessed</p><h2 style="margin-top:6px">${f.n}</h2><p>${p[0]}, ${p[1].toLowerCase()}</p>${art(v.k,j.f*10+j.v+1)}<p><b>${v.r}</b></p><h3>Damage class</h3><div class="opts">${Object.keys(CLS).map(c=>`<button data-c="${c}" aria-pressed="${j.c==c}" ${j.d?'disabled':''}>${cu(c)}<small>${CLS[c][1]}</small></button>`).join('')}</div><h3>Urgency of repair</h3><div class="opts">${Object.keys(URG).map(c=>`<button data-u="${c}" aria-pressed="${j.u==c}" ${j.d?'disabled':''}>${uu(c)}<small>${URG[c][1]}</small></button>`).join('')}</div>`+(j.d?`<div class="res"><p class="${j.c===v.c?'good':'bad'}">Class: ${j.c===v.c?'correct':'model answer is '+cu(v.c)}</p><p class="${v.u.includes(j.u)?'good':'bad'}">Urgency: ${v.u.includes(j.u)?'reasonable':'model answer is '+v.u.map(uu).join(' or ')}</p><p style="margin-top:8px">${v.why}</p><p class="mut" style="margin-top:8px;font-size:14px">${v.src?'Class from the handbook limits.':'Teaching judgement, not a handbook limit.'}</p></div><div class="row"><button class="go" data-a="${done===job.length?'report':'step'}">${done===job.length?'See the report':'Next finding'}</button></div>`:`<div class="row"><button class="go" data-a="check" ${j.c&&j.u?'':'disabled'}>Check my assessment</button></div>`)}}
+ el.innerHTML=h;pins();G&&G.paint()}
+function pins(){const b=$('pins');b.innerHTML=mode==='inspect'?job.map((j,i)=>`<button data-pin="${i}" class="${j.d?'done':''} ${i===cur?'on':''}" aria-label="Finding ${i+1}">${i+1}</button>`).join(''):'';G&&G.place()}
+const look=k=>G&&G.fly(P[k][5],P[k][6]);
+const lookAt=i=>{const f=F[job[i].f],p=P[f.p],c=f.cam||p[5];G&&G.fly(c.map((v,a)=>v+(f.at[a]-p[6][a])*(f.cam?0:.7)),f.at)};
+function setMode(m){mode=m;if(m==='find')newQuiz();if(m==='inspect'&&!job)newJob();draw();$('panel').scrollTop=0;if(m==='inspect'&&cur>=0)lookAt(cur);else G&&G.home()}
+function hit(k){if(!k)return;if(mode==='learn'){sel=k;draw()}else if(mode==='find'&&quiz.i<quiz.q.length&&!quiz.got){if(k===quiz.q[quiz.i]){quiz.got=1;if(!quiz.miss)quiz.ok++}else quiz.miss=k;draw()}}
+for(const m of['learn','find','inspect'])$('m-'+m).onclick=()=>setMode(m);
+$('pins').onclick=e=>{const b=e.target.closest('[data-pin]');if(b){cur=+b.dataset.pin;draw();lookAt(cur)}};
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,j=job&&job[cur],top=()=>$('panel').scrollTop=0;
+ if(d.part){sel=d.part;draw();look(sel)}
+ if(d.c){j.c=+d.c;draw()}if(d.u){j.u=+d.u;draw()}
+ if(d.a==='check'){j.d=1;draw();$('panel').scrollTop=9999}
+ if(d.a==='step'){do cur=(cur+1)%job.length;while(job[cur].d);draw();top();lookAt(cur)}
+ if(d.a==='report'){cur=-1;draw();top();G&&G.home()}
+ if(d.a==='job'){newJob();draw();top();lookAt(0)}
+ if(d.a==='quiz'){newQuiz();draw()}if(d.a==='inspect')setMode('inspect');
+ if(d.a==='next'){quiz.i++;quiz.miss=quiz.got=null;draw()}
+ if(d.a==='show'){const k=quiz.q[quiz.i];quiz.miss=quiz.miss||k;quiz.got=2;draw();look(k)}
+ if(d.a==='copy'){const t='Practice inspection report\n'+job.map((j,i)=>{const f=F[j.f],v=f.v[j.v];return`${i+1}. ${P[f.p][0]}: ${f.n}. ${v.r}. Assessed class ${j.c}, urgency ${j.u}. Model class ${v.c}, urgency ${v.u.join(' or ')}.`}).join('\n');const say=x=>b.textContent=x;navigator.clipboard?navigator.clipboard.writeText(t).then(()=>say('Copied'),()=>say('Copying was blocked')):say('Copying was blocked')}};
+
+function build(){
+ const st=$('stage'),T=THREE,sc=new T.Scene();sc.background=new T.Color('#b9d9ec');sc.fog=new T.Fog('#b9d9ec',60,130);
+ const cam=new T.PerspectiveCamera(42,1,.1,300),re=new T.WebGLRenderer({antialias:true});re.setPixelRatio(Math.min(2,devicePixelRatio));re.shadowMap.enabled=true;re.shadowMap.type=T.PCFSoftShadowMap;re.outputEncoding=T.sRGBEncoding;st.prepend(re.domElement);
+ sc.add(new T.HemisphereLight('#eaf5ff','#9a9f88',1.05));const sun=new T.DirectionalLight('#fff3dd',1.25);sun.position.set(-18,34,26);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0006;Object.assign(sun.shadow.camera,{left:-42,right:42,top:30,bottom:-30,far:100});sc.add(sun);
+ const M={},ms=[],C={deck:'#b4b6b1',pave:'#54585c',edge:'#c9cbc6',rail:'#8c99a2',girder:'#4d7389',bearing:'#25292d',abut:'#adafaa',pier:'#adafaa',joint:'#d2d8dc',drain:'#6a7278',slope:'#92979a'};
+ for(const k in C)M[k]=new T.MeshStandardMaterial({color:C[k],roughness:.85});
+ const add=(g,m,x,y,z,k)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(k){o.userData.k=k;}ms.push(o);sc.add(o);return o};
+ const box=(k,w,h,d,x,y,z)=>add(new T.BoxGeometry(w,h,d),M[k],x,y,z,k),cyl=(k,r,h,x,y,z)=>add(new T.CylinderGeometry(r,r,h,20),M[k],x,y,z,k);
+ box('deck',40,.3,7.6,0,5.85,0);box('pave',39.9,.1,7.2,0,6.05,0);
+ for(const z of[-4,4]){box('edge',40,.55,.45,0,5.95,z);for(let x=-19;x<=19;x+=2)box('rail',.12,1.1,.12,x,6.77,z);for(const y of[6.6,6.95,7.3])box('rail',40,.09,.09,0,y,z)}
+ for(const z of[-2,2]){box('girder',39.4,.08,.6,0,5.66,z);box('girder',39.4,1.05,.06,0,5.1,z);box('girder',39.4,.09,.75,0,4.54,z);for(let x=-18;x<=18;x+=3)box('girder',.05,1.05,.5,x,5.1,z)}
+ for(let x=-18;x<=18;x+=6)box('girder',.12,.5,4,x,5.1,0);
+ for(const x of[-19.4,0,19.4])for(const z of[-2,2])box('bearing',.6,.2,.6,x,4.4,z);
+ for(const s of[-1,1]){box('abut',1.8,6,8.6,s*20,1.3,0);box('abut',.6,1.7,8.6,s*20.6,5.1,0);for(const z of[-4.4,4.4])box('abut',2.2,1.75,.4,s*19.9,5.05,z).scale.set(1,1,1);box('joint',.35,.12,7.4,s*20.12,6.08,0)}
+ box('pier',1.5,.8,6,0,3.9,0);for(const z of[-2,2])cyl('pier',.55,6,0,.6,z);
+ for(const x of[-10,10]){cyl('drain',.13,2,x,5.1,3.1);box('drain',.5,.06,.4,x,6.11,3.3)}
+ const land=new T.MeshStandardMaterial({color:'#6f8f56',roughness:1}),ext=(pts,z0,w,s,m,k)=>{const sh=new T.Shape();pts.forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));const g=new T.ExtrudeGeometry(sh,{depth:w,bevelEnabled:false}),o=add(g,m,0,0,z0,k);if(s>0){o.rotation.y=Math.PI;o.position.z=z0+w}return o};
+ for(const s of[-1,1]){ext([[-70,-3],[-9,-3],[-11.5,-.6],[-19.2,3.4],[-19.2,5.95],[-70,5.95]].filter((_,i)=>i!==4).concat([]).reduce((a,p,i)=>{a.push(p);if(i===3)a.push([-20.8,3.4],[-20.8,5.95]);return a},[]),-4.6,9.2,s,M.slope,'slope');for(const z of[-40,4.6])ext([[-70,-3],[-9,-3],[-11.5,-.6],[-20.6,5.9],[-70,5.9]],z,35.4,s,land);
+  add(new T.BoxGeometry(49,.12,7.2),M.pave.clone(),s*45.3,6.02,0);add(new T.BoxGeometry(49,.1,10.5),land,s*45.4,5.94,0)}
+ const w=add(new T.PlaneGeometry(26,90),new T.MeshStandardMaterial({color:'#3d7f9f',roughness:.25,metalness:.1,transparent:true,opacity:.9}),0,0,0);w.rotation.x=-Math.PI/2;w.castShadow=false;
+ const r=rnd(77);const stone=new T.DodecahedronGeometry(.42);for(const s of[-1,1])for(let i=0;i<75;i++){const x=12.2+r()*6.8,z=(r()-.5)*8.8;const o=add(stone,M.slope,s*x,-.25+(x-11.5)*.519,z,'slope');o.rotation.set(r()*3,r()*3,r()*3);o.scale.set(.7+r()*.6,.5+r()*.4,.7+r()*.6)}
+ const tr=new T.MeshStandardMaterial({color:'#33593f',roughness:1}),tk=new T.MeshStandardMaterial({color:'#6b4a34'});for(let i=0;i<34;i++){const s=i%2?1:-1,x=s*(25+r()*28),z=(r()>.35?-1:1)*(9+r()*24),h=4+r()*4;add(new T.CylinderGeometry(.18,.22,1.4),tk,x,6.5,z);add(new T.ConeGeometry(1.5,h,9),tr,x,7+h/2,z)}
+ const oc=new T.OrbitControls(cam,re.domElement);oc.maxDistance=62;oc.minDistance=3;oc.enableDamping=!matchMedia('(prefers-reduced-motion:reduce)').matches;oc.maxPolarAngle=2.1;
+ let fl=null,need=1;const home=[[-22,14,31],[0,4,0]];cam.position.set(...home[0]);oc.target.set(...home[1]);
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const fly=(p,t)=>{const far=st.clientWidth<520?1.25:1,b=new T.Vector3(...t),a=new T.Vector3(...p).sub(b).multiplyScalar(far).add(b);fl={a0:cam.position.clone(),b0:oc.target.clone(),a,b,s:performance.now(),d:still?1:750}};
+ const goHome=()=>fly(...home);
+ const v=new T.Vector3();
+ const place=()=>{for(const b of $('pins').children){const at=F[job[+b.dataset.pin].f].at;v.set(...at).project(cam);b.style.left=(v.x+1)/2*st.clientWidth+'px';b.style.top=(1-v.y)/2*st.clientHeight+'px';b.style.display=v.z<1?'':'none'}need=1};
+ const paint=()=>{const q=mode==='find'&&quiz.got?quiz.q[quiz.i]:null;for(const k in M){const on=mode==='learn'?k===sel:mode==='find'?k===q:false;const c=M[k].userData;c.c=c.c||M[k].color.clone();on?M[k].color.set('#f0601c').convertSRGBToLinear():M[k].color.copy(c.c);M[k].emissive.set(on?'#c23a00':k===hover&&mode!=='inspect'?'#2f7fc4':'#000').convertSRGBToLinear();M[k].emissiveIntensity=on?.25:.4}need=1};
+ const ray=new T.Raycaster(),at=e=>{const b=re.domElement.getBoundingClientRect();ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:1-(e.clientY-b.top)/b.height*2},cam);const h=ray.intersectObjects(ms)[0];return h&&h.object.userData.k};
+ let dn=null;re.domElement.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];fl=null});re.domElement.addEventListener('pointerup',e=>{if(dn&&Math.hypot(e.clientX-dn[0],e.clientY-dn[1])<6)hit(at(e));dn=null});
+ re.domElement.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch'||mode==='inspect')return;const k=at(e);if(k!==hover){hover=k;re.domElement.style.cursor=k?'pointer':'grab';$('tip').textContent=k&&mode==='learn'?P[k][0]:mode==='find'?'Click the part you are asked for':'Drag to turn, scroll or pinch to zoom, click a part';paint()}});
+ const size=()=>{const W=st.clientWidth,H=st.clientHeight;re.setSize(W,H);cam.aspect=W/H;cam.fov=W/H<1?58:42;cam.updateProjectionMatrix();need=1};const ro=new ResizeObserver(size);ro.observe(st);size();
+ oc.addEventListener('change',()=>need=1);
+ const loop=n=>{if(fl){const t=Math.min(1,(n-fl.s)/fl.d),e=1-(1-t)**3;cam.position.lerpVectors(fl.a0,fl.a,e);oc.target.lerpVectors(fl.b0,fl.b,e);if(t>=1)fl=null;need=1}oc.update();if(need){need=0;re.render(sc,cam);if($('pins').children.length){place();need=0}}requestAnimationFrame(loop)};
+ $('v-all').onclick=goHome;$('v-under').onclick=()=>fly([-9,1.3,11],[2,5.2,0]);$('v-top').onclick=()=>fly([-9,16,13],[1,6,0]);
+ const seen=new Set();sc.traverse(o=>{if(o.material&&!seen.has(o.material)){seen.add(o.material);o.material.color.convertSRGBToLinear()}});sc.background.convertSRGBToLinear();sc.fog.color.convertSRGBToLinear();
+ G={fly,home:goHome,place,paint};requestAnimationFrame(loop)}
+
+try{build();$('wait').remove()}catch(e){G=null;$('wait').textContent='The 3D view could not start in this browser. The parts list and the inspection still work from the panel.'}
+draw();
+}
+</script></body></html>
